@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>EditFlix — Mobile Editing Tracker</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--panel2:#242424;--red:#e50914;--muted:#aaa;--text:#f5f5f1;--green:#36c98f;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(16,16,16,.96);border-bottom:1px solid #292929;padding:13px 5%;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:-1px;font-size:25px;color:var(--red)}.logo span{color:white}
+header small{color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:24px 5% 60px}
+.hero{min-height:260px;border-radius:15px;padding:30px;display:flex;align-items:end;background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.48)),linear-gradient(0deg,#242424,#4b171b);position:relative;overflow:hidden}
+.hero:after{content:"▶";position:absolute;right:7%;top:20%;font-size:130px;color:rgba(255,255,255,.07)}
+.hero-content{position:relative;z-index:1;max-width:620px}.eyebrow{color:#ff6670;font-weight:bold;text-transform:uppercase;letter-spacing:2px;font-size:12px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:8px 0 12px}p{color:#ccc;margin:6px 0 16px}
+button{border:0;border-radius:7px;padding:11px 16px;background:var(--red);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#383838}button.ghost{background:transparent;border:1px solid #555}button:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 28px}
+.stat,.card{background:var(--panel);border:1px solid #292929;border-radius:12px;padding:16px}
+.stat strong{font-size:27px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 12px}
+h2{font-size:22px;margin:0}h3{margin:0 0 8px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.progress{height:8px;background:#3a3a3a;border-radius:20px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:var(--red);width:0}
+.muted{color:var(--muted);font-size:13px}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#3a2022;color:#ff9298;font-size:11px;font-weight:bold}
+.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #303030}.task:last-child{border:0}
+input[type=checkbox]{accent-color:var(--red);width:18px;height:18px;margin-top:3px}
+.task label{flex:1;cursor:pointer}.task.done label{text-decoration:line-through;color:#888}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+input,select,textarea{background:#111;color:white;border:1px solid #484848;border-radius:7px;padding:10px;font:inherit;max-width:100%}
+input[type=number]{width:90px}
+.timer{font-size:36px;font-weight:bold;letter-spacing:2px}
+.timerbox{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+textarea{width:100%;min-height:75px;resize:vertical}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.day{background:#292929;border-radius:8px;padding:8px 3px;text-align:center;font-size:11px;color:#aaa}.day b{display:block;font-size:16px;color:white}.day.hit{background:#183c30;color:#8de0bd}
+footer{color:#777;text-align:center;font-size:12px;padding:25px}
+.notice{border-left:3px solid var(--red);padding:10px 13px;background:#211719;color:#ddd;border-radius:5px;font-size:13px}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.hero{min-height:280px;padding:22px}.hero:after{font-size:90px;right:4%}header{padding:12px 5%}.week{gap:3px}.day{font-size:10px;padding:7px 1px}}
+</style>
+</head>
+<body>
+<header><div class="logo">EDIT<span>FLIX</span></div><small>Your 30-minute editing journey</small></header>
+<main>
+<section class="hero">
+ <div class="hero-content">
+  <div class="eyebrow">Your creator journey • Season 1</div>
+  <h1>From learner<br>to skilled editor.</h1>
+  <p>A focused 6-month mobile editing path for your Redmi 9 Power. One small lesson every day. Consistency over effects.</p>
+  <button onclick="document.getElementById('today').scrollIntoView({behavior:'smooth'})">▶ Continue learning</button>
+ </div>
+</section>
+<section class="stats">
+ <div class="stat"><strong id="totalMinutes">0</strong><span>MINUTES PRACTISED</span></div>
+ <div class="stat"><strong id="completedCount">0</strong><span>LESSONS COMPLETED</span></div>
+ <div class="stat"><strong id="streak">0</strong><span>DAY STREAK</span></div>
+ <div class="stat"><strong id="overall">0%</strong><span>ROADMAP COMPLETE</span></div>
+</section>
+<section id="today" class="card">
+ <div class="section-head"><div><span class="tag">TODAY'S SESSION</span><h2 style="margin-top:7px">Your 30-minute episode</h2></div><div class="timer" id="clock">30:00</div></div>
+ <div class="timerbox">
+  <div><div class="muted">Keep it simple: learn, practise, review.</div><div class="row" style="margin-top:10px"><button id="startTimer">Start timer</button><button class="secondary" id="pauseTimer">Pause</button><button class="ghost" id="resetTimer">Reset</button></div></div>
+  <div class="muted">10 min learn · 15 min practise · 5 min review</div>
+ </div>
+ <div class="progress"><i id="timerBar"></i></div>
+ <div class="notice">The timer is a focus aid. When you finish, log the minutes you actually practised below. You can stop early—no need to make up missed days.</div>
+ <div class="section-head"><h3>Session log</h3></div>
+ <div class="row"><label class="muted" for="minutes">Minutes practised</label><input id="minutes" type="number" min="1" max="180" value="30"><button id="saveSession">Save today's session</button></div>
+ <div style="margin-top:12px"><label class="muted" for="notes">What did you learn or make?</label><textarea id="notes" placeholder="Example: I practised splitting clips and made a 15-second sequence."></textarea></div>
+</section>
+<div class="section-head"><h2>Your learning seasons</h2><span class="muted">6 months · 24 weeks</span></div>
+<div id="roadmap" class="grid"></div>
+<div class="section-head"><h2>Your weekly consistency</h2><span class="muted">Last 7 days</span></div>
+<div class="card"><div class="week" id="week"></div><p class="muted" style="margin:12px 0 0">A practice day counts when you save a session. Rest days are okay.</p></div>
+<div class="section-head"><h2>Portfolio shelf</h2><span class="muted">Save projects you finish</span></div>
+<div class="card">
+ <div class="row"><input id="projectName" placeholder="Project name (e.g. Cinematic Reel)" style="flex:1;min-width:180px"><select id="projectType"><option>Reel / Short</option><option>Cinematic video</option><option>YouTube video</option><option>Wedding-style highlight</option><option>Product promotion</option><option>Motion graphics</option><option>Other</option></select><button id="addProject">Add project</button></div>
+ <div id="projects" style="margin-top:12px"></div>
+</div>
+<div class="section-head"><h2>Useful free learning links</h2></div>
+<div class="grid">
+ <div class="card"><h3>VN Video Editor</h3><p class="muted">Main editing app: timeline, cuts, music, titles and colour basics.</p><a href="https://www.vlognow.me/" target="_blank" rel="noopener" style="color:#ff737a">Official VN website ↗</a></div>
+ <div class="card"><h3>Canva Design School</h3><p class="muted">Learn thumbnails, layouts, typography and social graphics.</p><a href="https://www.canva.com/designschool/" target="_blank" rel="noopener" style="color:#ff737a">Free design lessons ↗</a></div>
+ <div class="card"><h3>YouTube Creator Academy</h3><p class="muted">Learn storytelling, audience-focused videos and channel basics.</p><a href="https://creatoracademy.youtube.com/" target="_blank" rel="noopener" style="color:#ff737a">Creator learning ↗</a></div>
+ <div class="card"><h3>Alight Motion</h3><p class="muted">Explore motion graphics later; complex projects may be demanding on 4GB RAM.</p><a href="https://alightmotion.com/" target="_blank" rel="noopener" style="color:#ff737a">Official website ↗</a></div>
+</div>
+<div class="section-head"><h2>Phone-friendly editing settings</h2></div>
+<div class="card">
+ <div class="grid">
+  <div><b>Resolution</b><p class="muted">1080p for normal projects; use 720p if the phone struggles.</p></div>
+  <div><b>Frame rate</b><p class="muted">30 FPS for most footage. Match your source clips when possible.</p></div>
+  <div><b>Format</b><p class="muted">MP4 / H.264 if available.</p></div>
+  <div><b>Project habits</b><p class="muted">Use fewer layers, close background apps and keep storage free.</p></div>
+ </div>
+</div>
+<div class="section-head"><h2>Data & progress</h2></div>
+<div class="card row"><button class="secondary" id="exportData">Export my progress</button><label class="secondary" style="padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:bold">Import progress<input id="importData" type="file" accept="application/json" style="display:none"></label><button class="ghost" id="resetAll">Reset all data</button><span class="muted">Your progress is saved in this browser on this device.</span></div>
+</main>
+<footer>EDITFLIX • A personal learning tracker. Progress is stored locally in your browser, not uploaded to a server.</footer>
+<script>
+const curriculum=[
+ {title:"Month 1 · Editing foundations",desc:"Build confidence with the timeline and clean edits.",tasks:["Learn the VN interface and create a project","Practise trimming, splitting and deleting clips","Arrange clips into a clear sequence","Add music and adjust volume","Add titles and readable subtitles","Try simple transitions without overusing them","Export a 15-second video in 1080p","Review your first edit and note 2 improvements"]},
+ {title:"Month 2 · Reels & Shorts",desc:"Make engaging short videos with rhythm and structure.",tasks:["Learn the 9:16 vertical format","Create a strong opening hook","Practise cutting to music beats","Use B-roll to support a story","Try speed changes on suitable footage","Create clean captions and text placement","Make a 20–30 second Reel","Create 2 different short-form edits"]},
+ {title:"Month 3 · Cinematic editing",desc:"Develop visual storytelling, colour and sound.",tasks:["Learn exposure, contrast and white balance","Correct colour before applying a look","Try a consistent warm or cool colour style","Practise matching shots","Add ambience and sound effects","Use slow motion only with suitable footage","Plan a beginning, middle and ending","Create a 30–60 second cinematic video"]},
+ {title:"Month 4 · Motion & advanced tools",desc:"Explore animation gradually; keep projects lightweight.",tasks:["Learn keyframes in VN","Animate position and scale smoothly","Practise simple text animation","Explore masking on a small project","Try picture-in-picture layers","Learn chroma key basics if available","Explore Alight Motion with a simple project","Create a 10–15 second motion edit"]},
+ {title:"Month 5 · Different video formats",desc:"Try real-world styles and learn to adapt your editing.",tasks:["Edit a talking-head educational clip","Create a product showcase","Make a travel montage","Create a YouTube intro or segment","Practise a celebration highlight edit","Make a simple business promo concept","Edit one video in both 9:16 and 16:9","Choose your 2 favourite editing categories"]},
+ {title:"Month 6 · Portfolio & workflow",desc:"Polish your strongest work and prepare a beginner portfolio.",tasks:["Choose your best 5 existing edits","Improve pacing, audio and titles","Create a polished short-form sample","Create a polished longer-form sample","Practise naming and organising project files","Learn to ask for a clear brief and feedback","Revise one project based on feedback","Publish or assemble a portfolio of 5–8 samples"]}
+];
+const KEY="editflix_redmi9power_v1";
+let data=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{done:{},sessions:{},projects:[]}}catch(e){return{done:{},sessions:{},projects:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ let total=curriculum.reduce((a,m)=>a+m.tasks.length,0),completed=Object.values(data.done).filter(Boolean).length;
+ let mins=Object.values(data.sessions).reduce((a,s)=>a+(+s.minutes||0),0);
+ document.getElementById("totalMinutes").textContent=mins;
+ document.getElementById("completedCount").textContent=completed;
+ document.getElementById("overall").textContent=Math.round(completed/total*100)+"%";
+ document.getElementById("streak").textContent=calcStreak();
+ document.getElementById("roadmap").innerHTML=curriculum.map((m,mi)=>{
+  let count=m.tasks.filter((t,ti)=>data.done[mi+"-"+ti]).length,pct=Math.round(count/m.tasks.length*100);
+  return `<article class="card"><span class="tag">SEASON ${mi+1}</span><h3 style="margin-top:9px">${m.title}</h3><p class="muted">${m.desc}</p><div class="row" style="justify-content:space-between"><b>${count}/${m.tasks.length} lessons</b><span class="muted">${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div>${m.tasks.map((t,ti)=>{let k=mi+"-"+ti,checked=!!data.done[k];return `<div class="task ${checked?'done':''}"><input type="checkbox" id="t${k}" ${checked?'checked':''} onchange="toggleTask('${k}',this.checked)"><label for="t${k}">${esc(t)}</label></div>`}).join("")}</article>`
+ }).join("");
+ let names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],today=new Date();let days=[];
+ for(let n=6;n>=0;n--){let d=new Date(today);d.setDate(today.getDate()-n);let key=dateKey(d);days.push(`<div class="day ${data.sessions[key]?'hit':''}">${names[d.getDay()]}<b>${d.getDate()}</b>${data.sessions[key]?(data.sessions[key].minutes||0)+"m":"—"}</div>`)}
+ document.getElementById("week").innerHTML=days.join("");
+ document.getElementById("projects").innerHTML=data.projects.length?data.projects.map((p,i)=>`<div class="task"><div style="flex:1"><b>${esc(p.name)}</b><div class="muted">${esc(p.type)} · ${esc(p.date)}</div></div><button class="ghost" onclick="deleteProject(${i})">Remove</button></div>`).join(""):'<p class="muted">Your finished projects will appear here. Add your first one when ready.</p>';
+}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function calcStreak(){let n=0,d=new Date();if(!data.sessions[dateKey(d)])d.setDate(d.getDate()-1);while(data.sessions[dateKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function toggleTask(k,v){data.done[k]=v;save()}
+function deleteProject(i){data.projects.splice(i,1);save()}
+document.getElementById("saveSession").onclick=()=>{let m=Math.max(1,Math.min(180,Number(document.getElementById("minutes").value)||30)),key=dateKey(new Date());data.sessions[key]={minutes:m,notes:document.getElementById("notes").value};save();alert("Session saved. Nice work—consistency matters!")}
+document.getElementById("addProject").onclick=()=>{let n=document.getElementById("projectName").value.trim();if(!n){alert("Enter a project name first.");return}data.projects.push({name:n,type:document.getElementById("projectType").value,date:new Date().toLocaleDateString()});document.getElementById("projectName").value="";save()}
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="editflix-progress.json";a.click();URL.revokeObjectURL(a.href)}
+document.getElementById("importData").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!v.done||!v.sessions||!v.projects)throw Error();data=v;save();alert("Progress imported.")}catch(err){alert("That file doesn't look like a valid EditFlix backup.")}};r.readAsText(f)}
+document.getElementById("resetAll").onclick=()=>{if(confirm("Delete all saved lessons, sessions and projects on this device? Export a backup first if needed.")){data={done:{},sessions:{},projects:[]};save()}}
+let remaining=1800,interval=null;
+function showClock(){let mm=Math.floor(remaining/60),ss=remaining%60;document.getElementById("clock").textContent=String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0");document.getElementById("timerBar").style.width=((1800-remaining)/1800*100)+"%"}
+document.getElementById("startTimer").onclick=()=>{if(interval)return;interval=setInterval(()=>{if(remaining>0){remaining--;showClock()}else{clearInterval(interval);interval=null;alert("Your 30-minute focus session is complete. Log your actual practice time below.")}},1000)}
+document.getElementById("pauseTimer").onclick=()=>{clearInterval(interval);interval=null}
+document.getElementById("resetTimer").onclick=()=>{clearInterval(interval);interval=null;remaining=1800;showClock()}
+render();showClock();
+</script>
+</body>
+</html>
